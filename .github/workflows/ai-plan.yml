@@ -19,6 +19,7 @@ permissions:
 
 env:
   GH_REPO: ${{ github.repository }}
+  OPENCODE_DISABLE_PROJECT_CONFIG: "true"
   OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
   OPENCODE_VERSION: "2.5.0"
   AI_MODEL: ${{ vars.AI_MODEL || 'opencode/big-pickle' }}
