@@ -146,6 +146,16 @@ jobs:
           opencode models | grep -qxF "$AI_MODEL" \
             || { echo "::error::Model $AI_MODEL is not available"; exit 1; }
 
+      - name: Mark in progress
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue edit "$ISSUE_NUMBER" \
+            --remove-label "ai:plan-ready" \
+            --remove-label "ai:approved" \
+            --add-label "ai:in-progress"
+
       - name: Prepare branch
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
