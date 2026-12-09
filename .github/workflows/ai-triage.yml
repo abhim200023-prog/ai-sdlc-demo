@@ -20,6 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  GH_REPO: ${{ github.repository }}
   OPENCODE_VERSION: "2.5.0"
   AI_MODEL: ${{ vars.AI_MODEL || 'opencode/big-pickle' }}
 
