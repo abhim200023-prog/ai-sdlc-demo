@@ -1,0 +1,12 @@
+{
+  "name": "ai-sdlc-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo target for the human-gated AI SDLC pipeline",
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check src/greeting.js",
+    "build": "npm run lint"
+  }
+}

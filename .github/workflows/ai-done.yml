@@ -1,0 +1,57 @@
+# AI SDLC pipeline: close the loop when a PR merges.
+# Marks the linked issue ai:done and clears the transient labels.
+name: AI Done
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  done:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab
+        with:
+          egress-policy: audit
+          disable-sudo: true
+
+      - name: Mark linked issues done
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          ISSUES="$(gh pr view "$PR_NUMBER" --json closingIssuesReferences \
+            --jq '.closingIssuesReferences[].number')"
+
+          if [ -z "$ISSUES" ]; then
+            echo "No linked issues on PR #$PR_NUMBER; nothing to update."
+            exit 0
+          fi
+
+          for n in $ISSUES; do
+            echo "Marking issue #$n done"
+            gh issue edit "$n" \
+              --remove-label "ai:review" \
+              --remove-label "ai:changes" \
+              --remove-label "ai:in-progress" \
+              --add-label "ai:done" || true
+            gh issue comment "$n" --body "Merged in #$PR_NUMBER: $PR_TITLE"
+          done
+
+      - name: Clear PR labels
+        run: |
+          gh pr edit "${{ github.event.pull_request.number }}" \
+            --remove-label "ai:review" \
+            --remove-label "ai:changes" || true
