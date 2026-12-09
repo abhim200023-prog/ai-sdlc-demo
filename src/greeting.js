@@ -4,3 +4,10 @@ export function greet(name) {
   }
   return `Hello, ${name.trim()}!`;
 }
+
+export function farewell(name) {
+  if (typeof name !== "string" || name.trim() === "") {
+    throw new TypeError("name must be a non-empty string");
+  }
+  return `Goodbye, ${name.trim()}!`;
+}
